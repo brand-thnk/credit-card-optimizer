@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Rewards Optimizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .card-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .card-item h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .reward-rate {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin: 2px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .scenario-result {
+            background: #e8f5e8;
+            border-left: 4px solid #48bb78;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .expiration-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .file-upload {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .file-upload.dragover {
+            border-color: #667eea;
+            background: #e8f2ff;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .tab-content {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 Credit Card Rewards Optimizer</h1>
+            <p>Maximize your rewards and never miss an expiring benefit</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Purchase Optimizer</button>
+            <button class="tab" onclick="switchTab('amex-offers')">Amex Offers</button>
+            <button class="tab" onclick="switchTab('csr-offers')">CSR Offers</button>
+            <button class="tab" onclick="switchTab('transactions')">Transaction Analysis</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-panel">
+                <div class="grid">
+                    <div class="card">
+                        <h3>💳 Your Active Cards</h3>
+                        <div id="active-cards-summary">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div style="border: 2px solid #667eea; border-radius: 8px; padding: 10px; text-align: center;">
+                                    <strong style="color: #667eea;">Chase Sapphire Reserve</strong><br>
+                                    <small>3x Dining, 4x Travel | $795 fee</small>
+                                </div>
+                                <div style="border: 2px solid #e74c3c; border-radius: 8px; padding: 10px; text-align: center;">
+                                    <strong style="color: #e74c3c;">Delta SkyMiles Platinum Amex</strong><br>
+                                    <small>2x Grocery, 3x Delta+Hotels | $350 fee</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎯 Purchase Optimizer</h3>
+                        <p style="margin-bottom: 15px; color: #666;">Enter your purchase details to see which card maximizes your rewards:</p>
+
+                        <div class="form-group">
+                            <label>Purchase Amount ($):</label>
+                            <input type="number" id="purchase-amount" placeholder="100.00" min="0" step="0.01" style="width: 100%; font-size: 1.1rem; padding: 8px;">
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Category:</label>
+                                <select id="purchase-category" style="width: 100%; padding: 8px;">
+                                    <option value="dining">🍽️ Dining & Restaurants</option>
+                                    <option value="grocery">🛒 Grocery Stores</option>
+                                    <option value="travel">✈️ Travel & Hotels</option>
+                                    <option value="gas">⛽ Gas Stations</option>
+                                    <option value="online">🖥️ Online Shopping</option>
+                                    <option value="drugstore">💊 Drugstores</option>
+                                    <option value="department">🏬 Department Stores</option>
+                                    <option value="streaming">📺 Streaming Services</option>
+                                    <option value="general">📦 General Purchases</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Specific Merchant (optional):</label>
+                                <input type="text" id="purchase-merchant" placeholder="e.g., Hilton, Papa Johns, CVS" style="width: 100%; padding: 8px;">
+                            </div>
+                        </div>
+
+                        <button class="btn" onclick="optimizePurchase()" style="width: 100%; margin-top: 15px; font-size: 1.1rem; padding: 12px;">
+                            🚀 Find Best Card for This Purchase
+                        </button>
+
+                        <div id="purchase-optimization-results" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amex Offers Tab -->
+            <div id="amex-offers-tab" class="tab-panel hidden">
+                <div class="grid">
+                    <div class="card">
+                        <h3>🚀 Offer Checker</h3>
+                        <p style="margin-bottom: 15px; color: #666;">Check if you have Amex offers for a specific merchant:</p>
+                        <div class="form-group">
+                            <label>Merchant:</label>
+                            <input type="text" id="offer-merchant-search" placeholder="e.g., YouTube TV, CVS, Canon" oninput="checkOffers()">
+                        </div>
+                        <div class="form-group">
+                            <label>Spending Amount:</label>
+                            <input type="number" id="offer-amount-search" placeholder="Amount" min="0" step="0.01" oninput="checkOffers()">
+                        </div>
+                        <div id="offer-recommendations"></div>
+                    </div>
+
+                    <div class="card full-width">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3>🎯 Your Amex Offers</h3>
+                            <button class="btn btn-secondary" onclick="loadSampleOffers()">🔄 Load Current Offers</button>
+                        </div>
+                        <div style="background: #e8f5e8; border: 1px solid #d4edda; border-radius: 5px; padding: 12px; margin-bottom: 15px;">
+                            <p style="margin: 0; color: #155724; font-size: 0.9rem;">
+                                💳 <strong>Loaded:</strong> Your current Amex offers from Delta SkyMiles Platinum Amex
+                            </p>
+                        </div>
+                        <div id="offers-list">
+                            <p>Click "🔄 Load Current Offers" to see your active Amex offers and check for merchant matches.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CSR Offers Tab -->
+            <div id="csr-offers-tab" class="tab-panel hidden">
+                <div class="grid">
+                    <div class="card">
+                        <h3>💎 Chase Sapphire Reserve Benefits</h3>
+                        <div style="background: #f8f9fa; border-radius: 8px; padding: 15px;">
+                            <h4 style="color: #667eea; margin-bottom: 15px;">Annual Credits & Benefits</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div>
+                                    <div style="border-left: 4px solid #28a745; padding-left: 10px; margin-bottom: 10px;">
+                                        <strong>$300 Annual Travel Credit</strong><br>
+                                        <small style="color: #666;">Automatic statement credit on travel purchases</small>
+                                    </div>
+                                    <div style="border-left: 4px solid #17a2b8; padding-left: 10px; margin-bottom: 10px;">
+                                        <strong>$500 The Edit Hotel Credits</strong><br>
+                                        <small style="color: #666;">Through 12/31/2026</small>
+                                    </div>
+                                    <div style="border-left: 4px solid #fd7e14; padding-left: 10px; margin-bottom: 10px;">
+                                        <strong>$300 Sapphire Exclusive Tables</strong><br>
+                                        <small style="color: #666;">Dining credit through 6/30/2026</small>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="border-left: 4px solid #6f42c1; padding-left: 10px; margin-bottom: 10px;">
+                                        <strong>$120 TSA PreCheck/Global Entry</strong><br>
+                                        <small style="color: #666;">Every 4 years</small>
+                                    </div>
+                                    <div style="border-left: 4px solid #e83e8c; padding-left: 10px; margin-bottom: 10px;">
+                                        <strong>DashPass Complimentary</strong><br>
+                                        <small style="color: #666;">Through 12/31/2027 ($120 value)</small>
+                                    </div>
+                                    <div style="border-left: 4px solid #20c997; padding-left: 10px; margin-bottom: 10px;">
+                                        <strong>$300 StubHub Credits</strong><br>
+                                        <small style="color: #666;">Annual entertainment credit</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎯 Premium Services</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div style="background: #667eea; color: white; border-radius: 8px; padding: 15px; text-align: center;">
+                                <h4 style="margin-bottom: 8px;">Priority Pass Lounge Access</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">$850+ annual value</p>
+                            </div>
+                            <div style="background: #28a745; color: white; border-radius: 8px; padding: 15px; text-align: center;">
+                                <h4 style="margin-bottom: 8px;">IHG Platinum Elite Status</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">Automatic hotel status</p>
+                            </div>
+                            <div style="background: #dc3545; color: white; border-radius: 8px; padding: 15px; text-align: center;">
+                                <h4 style="margin-bottom: 8px;">Apple TV + Apple Music</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">$288 annual value</p>
+                            </div>
+                            <div style="background: #6c757d; color: white; border-radius: 8px; padding: 15px; text-align: center;">
+                                <h4 style="margin-bottom: 8px;">Travel Protections</h4>
+                                <p style="margin: 0; font-size: 0.9rem;">Comprehensive coverage</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card full-width">
+                        <h3>💰 Total Annual Value Breakdown</h3>
+                        <div style="background: #e8f5e8; border: 2px solid #28a745; border-radius: 8px; padding: 20px;">
+                            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: center;">
+                                <div>
+                                    <p style="margin-bottom: 10px;"><strong>Travel Credit:</strong> $300</p>
+                                    <p style="margin-bottom: 10px;"><strong>Hotel Credits:</strong> $500 (limited time)</p>
+                                    <p style="margin-bottom: 10px;"><strong>Dining Credit:</strong> $300 (limited time)</p>
+                                    <p style="margin-bottom: 10px;"><strong>Entertainment:</strong> $300 (StubHub)</p>
+                                    <p style="margin-bottom: 10px;"><strong>Services:</strong> $1,258+ (Priority Pass, Apple, etc.)</p>
+                                    <hr style="border: 1px solid #28a745; margin: 15px 0;">
+                                    <p style="margin: 0;"><strong>Total Value:</strong> $2,658+ annually</p>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 2rem; font-weight: bold; color: #28a745;">$2,658+</div>
+                                    <div style="color: #666;">vs $795 fee</div>
+                                    <div style="font-weight: bold; color: #28a745; margin-top: 5px;">+$1,863 net value</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Analysis Tab -->
+            <div id="transactions-tab" class="tab-panel hidden">
+                <div class="grid">
+                    <div class="card">
+                        <h3>📊 Upload Transaction History</h3>
+                        <div class="file-upload" id="transaction-upload">
+                            <p>📈 Drop your credit card statements (CSV/Excel) here</p>
+                            <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">
+                                Supports: Chase, Amex, Citi, Discover, Capital One exports<br>
+                                Last 6 months recommended for best insights
+                            </p>
+                            <input type="file" id="transaction-input" style="display: none;" multiple accept=".csv,.xlsx,.xls">
+                            <button class="btn" onclick="document.getElementById('transaction-input').click()">Upload Statements</button>
+                        </div>
+                        <div id="transaction-upload-results"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>🎯 Quick Merchant Lookup</h3>
+                        <div class="form-group">
+                            <label>Search for a merchant:</label>
+                            <input type="text" id="merchant-search" placeholder="e.g., Starbucks, Amazon, Costco" oninput="searchMerchants()">
+                        </div>
+                        <div id="merchant-results"></div>
+                    </div>
+
+                    <div class="card full-width">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3>💡 Your Spending Analysis</h3>
+                            <button class="btn btn-secondary" onclick="loadRealTransactions()">Load New Spending Info</button>
+                        </div>
+                        <div style="background: #e8f5e8; border: 1px solid #d4edda; border-radius: 5px; padding: 12px; margin-bottom: 15px;">
+                            <p style="margin: 0; color: #155724; font-size: 0.9rem;">
+                                📊 <strong>Current Data:</strong> Jan 1, 2026 - Apr 19, 2026 (17K+ transactions analyzed)
+                            </p>
+                        </div>
+                        <div id="smart-recommendations">
+                            <p>Click "Load New Spending Info" to view your personalized vendor mapping recommendations based on your actual spending patterns.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>📈 Spending Patterns</h3>
+                        <div id="spending-patterns">
+                            <p>Transaction analysis will show your spending patterns by category and merchant.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>❌ Missed Opportunities</h3>
+                        <div id="missed-opportunities">
+                            <p>We'll analyze your past transactions to show where you could have earned more rewards.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let cards = [];
+        let transactions = [];
+        let merchantCategories = {};
+        let amexOffers = [];
+        let alertSettings = {
+            days: 14
+        };
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            loadSampleData(); // Auto-load cards and data
+            updateDashboard();
+            setupFileUpload();
+            setupTransactionUpload();
+            setupCardForm();
+            setupOfferForm();
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            event.target.classList.add('active');
+
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            } else if (tabName === 'cards') {
+                updateCardsList();
+            } else if (tabName === 'offers') {
+                updateOffersList();
+                updateOfferCardDropdown();
+            } else if (tabName === 'transactions') {
+                updateTransactionAnalysis();
+            } else if (tabName === 'alerts') {
+                updateAlertsTab();
+            }
+        }
+
+        // File upload handling
+        function setupFileUpload() {
+            const fileUpload = document.getElementById('file-upload');
+            const fileInput = document.getElementById('file-input');
+
+            fileUpload.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                fileUpload.classList.add('dragover');
+            });
+
+            fileUpload.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                fileUpload.classList.remove('dragover');
+            });
+
+            fileUpload.addEventListener('drop', function(e) {
+                e.preventDefault();
+                fileUpload.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener('change', function(e) {
+                handleFiles(e.target.files);
+            });
+        }
+
+        function handleFiles(files) {
+            const results = document.getElementById('upload-results');
+            results.innerHTML = '';
+
+            Array.from(files).forEach((file, index) => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'alert alert-success';
+                resultDiv.innerHTML = `
+                    <p><strong>📄 ${file.name}</strong> uploaded successfully</p>
+                    <button class="btn btn-secondary" onclick="processDocument(${index}, '${file.name}')" style="margin-top: 10px;">
+                        📝 Extract Card Details
+                    </button>
+                `;
+                results.appendChild(resultDiv);
+
+                // Store file for processing
+                if (!window.uploadedFiles) window.uploadedFiles = [];
+                window.uploadedFiles[index] = file;
+            });
+
+            if (files.length > 0) {
+                results.innerHTML += `
+                    <div class="alert alert-warning">
+                        <p><strong>Smart Extraction:</strong> Click "Extract Card Details" above to analyze documents and pre-fill card information. You can review and edit before saving.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function processDocument(fileIndex, fileName) {
+            // Simulate document processing with intelligent extraction
+            const extractedData = simulateDocumentExtraction(fileName);
+
+            if (extractedData) {
+                // Pre-fill the card form with extracted data
+                document.getElementById('card-name').value = extractedData.name;
+                document.getElementById('annual-fee').value = extractedData.annualFee;
+                document.getElementById('default-rate').value = extractedData.defaultRate;
+
+                // Show extraction results
+                const results = document.getElementById('upload-results');
+                results.innerHTML += `
+                    <div class="alert alert-success">
+                        <p><strong>✅ Extracted from ${fileName}:</strong></p>
+                        <p>Card: ${extractedData.name} | Fee: $${extractedData.annualFee} | Base Rate: ${extractedData.defaultRate}%</p>
+                        <p><small>Review the form below and adjust if needed, then click "Add Card"</small></p>
+                    </div>
+                `;
+
+                // Scroll to form
+                document.getElementById('card-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function simulateDocumentExtraction(fileName) {
+            // Simulate intelligent document parsing based on filename and common card patterns
+            const name = fileName.toLowerCase();
+
+            if (name.includes('sapphire') || name.includes('chase')) {
+                return {
+                    name: 'Chase Sapphire Preferred',
+                    annualFee: 95,
+                    defaultRate: 1.0,
+                    categories: { dining: 2.0, travel: 2.0 }
+                };
+            } else if (name.includes('citi') || name.includes('double')) {
+                return {
+                    name: 'Citi Double Cash',
+                    annualFee: 0,
+                    defaultRate: 2.0,
+                    categories: {}
+                };
+            } else if (name.includes('amex') || name.includes('gold')) {
+                return {
+                    name: 'Amex Gold Card',
+                    annualFee: 250,
+                    defaultRate: 1.0,
+                    categories: { dining: 4.0, grocery: 4.0 }
+                };
+            } else if (name.includes('freedom') || name.includes('5x')) {
+                return {
+                    name: 'Chase Freedom Flex',
+                    annualFee: 0,
+                    defaultRate: 1.0,
+                    categories: { online: 5.0, drugstore: 5.0 }
+                };
+            } else {
+                // Generic extraction for unknown cards
+                return {
+                    name: 'Credit Card',
+                    annualFee: 0,
+                    defaultRate: 1.0,
+                    categories: {}
+                };
+            }
+        }
+
+        // Transaction upload handling
+        function setupTransactionUpload() {
+            const transactionUpload = document.getElementById('transaction-upload');
+            const transactionInput = document.getElementById('transaction-input');
+
+            transactionUpload.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                transactionUpload.classList.add('dragover');
+            });
+
+            transactionUpload.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                transactionUpload.classList.remove('dragover');
+            });
+
+            transactionUpload.addEventListener('drop', function(e) {
+                e.preventDefault();
+                transactionUpload.classList.remove('dragover');
+                handleTransactionFiles(e.dataTransfer.files);
+            });
+
+            transactionInput.addEventListener('change', function(e) {
+                handleTransactionFiles(e.target.files);
+            });
+        }
+
+        function handleTransactionFiles(files) {
+            const results = document.getElementById('transaction-upload-results');
+            results.innerHTML = '<div class="alert alert-warning">Processing transaction files...</div>';
+
+            Array.from(files).forEach((file, index) => {
+                processTransactionFile(file, index);
+            });
+        }
+
+        function processTransactionFile(file, index) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let csvContent = e.target.result;
+
+                    // Detect bank format and parse accordingly
+                    const bankFormat = detectBankFormat(csvContent, file.name);
+                    const parsedTransactions = parseTransactions(csvContent, bankFormat);
+
+                    // Add to global transactions array
+                    const newTransactions = parsedTransactions.map(t => ({
+                        ...t,
+                        id: Date.now() + Math.random(),
+                        sourceFile: file.name,
+                        cardName: detectCardFromFile(file.name)
+                    }));
+
+                    transactions.push(...newTransactions);
+
+                    // Analyze and update UI
+                    analyzeMerchants();
+                    updateTransactionAnalysis();
+                    saveData();
+
+                    const results = document.getElementById('transaction-upload-results');
+                    results.innerHTML = `
+                        <div class="alert alert-success">
+                            <p><strong>✅ ${file.name}</strong> processed successfully</p>
+                            <p>Found ${newTransactions.length} transactions | Detected format: ${bankFormat}</p>
+                        </div>
+                    `;
+
+                } catch (error) {
+                    const results = document.getElementById('transaction-upload-results');
+                    results.innerHTML = `
+                        <div class="alert alert-warning">
+                            <p><strong>⚠️ ${file.name}</strong> - Error processing file</p>
+                            <p>Please ensure it's a valid CSV/Excel export from your bank</p>
+                        </div>
+                    `;
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function detectBankFormat(csvContent, fileName) {
+            const lines = csvContent.split('\n');
+            const headers = lines[0].toLowerCase();
+
+            if (headers.includes('transaction date') && headers.includes('description')) {
+                return 'Chase';
+            } else if (headers.includes('date') && headers.includes('description') && headers.includes('amount')) {
+                return 'Amex';
+            } else if (headers.includes('posted date') && headers.includes('payee')) {
+                return 'Citi';
+            } else if (headers.includes('trans. date') && headers.includes('description')) {
+                return 'Discover';
+            } else if (headers.includes('transaction date') && headers.includes('merchant')) {
+                return 'CapitalOne';
+            } else {
+                return 'Generic';
+            }
+        }
+
+        function parseTransactions(csvContent, bankFormat) {
+            const lines = csvContent.split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            const transactions = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i];
+                if (!line.trim()) continue;
+
+                const values = parseCSVLine(line);
+                if (values.length < 3) continue;
+
+                const transaction = parseTransactionByFormat(values, headers, bankFormat);
+                if (transaction) {
+                    transactions.push(transaction);
+                }
+            }
+
+            return transactions;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function parseTransactionByFormat(values, headers, format) {
+            try {
+                let transaction = {};
+
+                if (format === 'Chase') {
+                    transaction = {
+                        date: values[headers.indexOf('Transaction Date')],
+                        description: values[headers.indexOf('Description')],
+                        amount: parseFloat(values[headers.indexOf('Amount')]) || 0,
+                        category: values[headers.indexOf('Category')] || 'Other'
+                    };
+                } else if (format === 'Amex') {
+                    transaction = {
+                        date: values[headers.indexOf('Date')],
+                        description: values[headers.indexOf('Description')],
+                        amount: parseFloat(values[headers.indexOf('Amount')]) || 0,
+                        category: 'Other'
+                    };
+                } else {
+                    // Generic format - try to map common fields
+                    transaction = {
+                        date: values[0],
+                        description: values[1] || values[2] || 'Unknown',
+                        amount: Math.abs(parseFloat(values.find(v => !isNaN(parseFloat(v)) && parseFloat(v) !== 0)) || 0),
+                        category: 'Other'
+                    };
+                }
+
+                // Categorize the merchant
+                transaction.detectedCategory = categorizeMerchant(transaction.description);
+                transaction.merchant = cleanMerchantName(transaction.description);
+
+                return transaction;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function detectCardFromFile(fileName) {
+            const name = fileName.toLowerCase();
+            if (name.includes('chase')) return 'Chase';
+            if (name.includes('amex')) return 'Amex';
+            if (name.includes('citi')) return 'Citi';
+            if (name.includes('discover')) return 'Discover';
+            if (name.includes('capital')) return 'Capital One';
+            return 'Unknown Card';
+        }
+
+        // Merchant categorization and analysis
+        function categorizeMerchant(description) {
+            const desc = description.toLowerCase();
+
+            // Dining & Restaurants
+            if (desc.includes('restaurant') || desc.includes('starbucks') || desc.includes('mcdonald') ||
+                desc.includes('subway') || desc.includes('pizza') || desc.includes('cafe') ||
+                desc.includes('doordash') || desc.includes('ubereats') || desc.includes('grubhub') ||
+                desc.includes('dining') || desc.includes('bar ') || desc.includes('grill')) {
+                return 'dining';
+            }
+
+            // Gas Stations
+            if (desc.includes('shell') || desc.includes('exxon') || desc.includes('chevron') ||
+                desc.includes('bp ') || desc.includes('gas') || desc.includes('fuel') ||
+                desc.includes('mobil') || desc.includes('texaco') || desc.includes('sunoco')) {
+                return 'gas';
+            }
+
+            // Grocery Stores
+            if (desc.includes('safeway') || desc.includes('kroger') || desc.includes('walmart grocery') ||
+                desc.includes('whole foods') || desc.includes('trader joe') || desc.includes('costco') ||
+                desc.includes('target') || desc.includes('grocery') || desc.includes('market') ||
+                desc.includes('food lion') || desc.includes('publix') || desc.includes('wegmans')) {
+                return 'grocery';
+            }
+
+            // Travel
+            if (desc.includes('airline') || desc.includes('hotel') || desc.includes('marriott') ||
+                desc.includes('hilton') || desc.includes('hyatt') || desc.includes('american airlines') ||
+                desc.includes('delta') || desc.includes('united') || desc.includes('southwest') ||
+                desc.includes('booking.com') || desc.includes('expedia') || desc.includes('airbnb')) {
+                return 'travel';
+            }
+
+            // Online Shopping
+            if (desc.includes('amazon') || desc.includes('ebay') || desc.includes('paypal') ||
+                desc.includes('.com') || desc.includes('online') || desc.includes('web payment')) {
+                return 'online';
+            }
+
+            // Drugstores
+            if (desc.includes('cvs') || desc.includes('walgreens') || desc.includes('rite aid') ||
+                desc.includes('pharmacy') || desc.includes('drugstore')) {
+                return 'drugstore';
+            }
+
+            // Wholesale Clubs
+            if (desc.includes('costco') || desc.includes('sam\'s club') || desc.includes('bj\'s')) {
+                return 'wholesale';
+            }
+
+            // Department Stores
+            if (desc.includes('macy') || desc.includes('nordstrom') || desc.includes('target') ||
+                desc.includes('walmart') && !desc.includes('grocery')) {
+                return 'department';
+            }
+
+            // Streaming Services
+            if (desc.includes('netflix') || desc.includes('spotify') || desc.includes('apple music') ||
+                desc.includes('hulu') || desc.includes('disney') || desc.includes('streaming')) {
+                return 'streaming';
+            }
+
+            return 'general';
+        }
+
+        function cleanMerchantName(description) {
+            // Remove common prefixes/suffixes and clean up merchant names
+            let cleaned = description.replace(/^\d+\s+/, '') // Remove leading numbers
+                                  .replace(/\s+\d{2}\/\d{2}$/, '') // Remove trailing dates
+                                  .replace(/\s*#\d+.*$/, '') // Remove reference numbers
+                                  .trim();
+
+            // Extract recognizable brand names
+            const brands = [
+                'Starbucks', 'McDonald\'s', 'Subway', 'Amazon', 'Target', 'Walmart',
+                'Costco', 'CVS', 'Walgreens', 'Shell', 'Chevron', 'Exxon'
+            ];
+
+            for (const brand of brands) {
+                if (cleaned.toLowerCase().includes(brand.toLowerCase())) {
+                    return brand;
+                }
+            }
+
+            return cleaned;
+        }
+
+        function analyzeMerchants() {
+            merchantCategories = {};
+
+            transactions.forEach(transaction => {
+                const merchant = transaction.merchant;
+                if (!merchantCategories[merchant]) {
+                    merchantCategories[merchant] = {
+                        name: merchant,
+                        category: transaction.detectedCategory,
+                        totalSpent: 0,
+                        transactionCount: 0,
+                        averageAmount: 0,
+                        lastSeen: transaction.date
+                    };
+                }
+
+                merchantCategories[merchant].totalSpent += transaction.amount;
+                merchantCategories[merchant].transactionCount += 1;
+                merchantCategories[merchant].averageAmount =
+                    merchantCategories[merchant].totalSpent / merchantCategories[merchant].transactionCount;
+
+                if (new Date(transaction.date) > new Date(merchantCategories[merchant].lastSeen)) {
+                    merchantCategories[merchant].lastSeen = transaction.date;
+                }
+            });
+        }
+
+        function searchMerchants() {
+            const query = document.getElementById('merchant-search').value.toLowerCase();
+            const resultsDiv = document.getElementById('merchant-results');
+
+            if (!query) {
+                resultsDiv.innerHTML = '';
+                return;
+            }
+
+            const matchingMerchants = Object.values(merchantCategories)
+                .filter(merchant => merchant.name.toLowerCase().includes(query))
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, 5);
+
+            if (matchingMerchants.length === 0) {
+                resultsDiv.innerHTML = '<p>No merchants found matching your search.</p>';
+                return;
+            }
+
+            let html = '<div style="margin-top: 10px;">';
+            matchingMerchants.forEach(merchant => {
+                const bestCard = findBestCardForCategory(merchant.category);
+                html += `
+                    <div class="card-item">
+                        <strong>${merchant.name}</strong><br>
+                        <small>Category: ${merchant.category} | Spent: $${merchant.totalSpent.toFixed(2)} | Visits: ${merchant.transactionCount}</small><br>
+                        <span class="reward-rate">Best Card: ${bestCard ? bestCard.name : 'Add cards for recommendations'}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function findBestCardForCategory(category) {
+            if (cards.length === 0) return null;
+
+            return cards.reduce((best, card) => {
+                const rate = card.categories[category] || card.defaultRate;
+                const bestRate = best ? (best.categories[category] || best.defaultRate) : 0;
+                return rate > bestRate ? card : best;
+            }, null);
+        }
+
+        function updateTransactionAnalysis() {
+            updateSmartRecommendations();
+            updateSpendingPatterns();
+            updateMissedOpportunities();
+        }
+
+        function updateSmartRecommendations() {
+            const recommendationsDiv = document.getElementById('smart-recommendations');
+
+            if (Object.keys(merchantCategories).length === 0) {
+                recommendationsDiv.innerHTML = '<p>Upload transaction history to see personalized merchant recommendations and missed opportunities.</p>';
+                return;
+            }
+
+            // Get top merchants by spending
+            const topMerchants = Object.values(merchantCategories)
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, 5);
+
+            let html = '<h4>🎯 Your Top Merchants</h4>';
+
+            topMerchants.forEach(merchant => {
+                const bestCard = findBestCardForCategory(merchant.category);
+                const currentBestRate = bestCard ? (bestCard.categories[merchant.category] || bestCard.defaultRate) : 0;
+                const potentialRewards = (merchant.totalSpent * currentBestRate / 100);
+
+                html += `
+                    <div class="scenario-result">
+                        <strong>${merchant.name}</strong> | $${merchant.totalSpent.toFixed(2)} spent<br>
+                        <strong>Best Card:</strong> ${bestCard ? bestCard.name : 'Add cards for recommendations'}<br>
+                        <strong>Potential Rewards:</strong> ${potentialRewards.toFixed(2)} points
+                        <small style="display: block; margin-top: 5px;">
+                            ${merchant.transactionCount} transactions | Category: ${merchant.category}
+                        </small>
+                    </div>
+                `;
+            });
+
+            recommendationsDiv.innerHTML = html;
+        }
+
+        function updateSpendingPatterns() {
+            const patternsDiv = document.getElementById('spending-patterns');
+
+            if (transactions.length === 0) {
+                patternsDiv.innerHTML = '<p>Transaction analysis will show your spending patterns by category and merchant.</p>';
+                return;
+            }
+
+            // Analyze spending by category
+            const categorySpending = {};
+            transactions.forEach(transaction => {
+                const category = transaction.detectedCategory;
+                if (!categorySpending[category]) {
+                    categorySpending[category] = 0;
+                }
+                categorySpending[category] += transaction.amount;
+            });
+
+            let html = '<h4>📊 Spending by Category</h4>';
+            const sortedCategories = Object.entries(categorySpending)
+                .sort(([,a], [,b]) => b - a);
+
+            sortedCategories.forEach(([category, amount]) => {
+                const percentage = ((amount / transactions.reduce((sum, t) => sum + t.amount, 0)) * 100);
+
+                // Check if this category is optimally used
+                const bestCard = findBestCardForCategory(category);
+                let optimizationStatus = '';
+                let statusIcon = '';
+                let statusColor = '#28a745';
+
+                if (bestCard) {
+                    const bestRate = bestCard.categories[category] || bestCard.defaultRate;
+                    const categoryTransactions = transactions.filter(t => t.detectedCategory === category);
+                    let optimalCount = 0;
+
+                    // Simple heuristic: check if they could earn more with different card
+                    categoryTransactions.forEach(t => {
+                        const currentRewards = t.amount * 0.01; // assume 1% baseline
+                        const optimalRewards = t.amount * (bestRate / 100);
+                        if (optimalRewards <= currentRewards * 1.1) { // within 10% is considered optimal
+                            optimalCount++;
+                        }
+                    });
+
+                    const optimizationRate = categoryTransactions.length > 0 ? (optimalCount / categoryTransactions.length) : 0;
+
+                    if (optimizationRate >= 0.8) {
+                        statusIcon = '✅';
+                        statusColor = '#28a745';
+                        optimizationStatus = 'Well optimized';
+                    } else if (optimizationRate >= 0.5) {
+                        statusIcon = '⚠️';
+                        statusColor = '#ffc107';
+                        optimizationStatus = 'Some missed opportunities';
+                    } else {
+                        statusIcon = '❌';
+                        statusColor = '#dc3545';
+                        optimizationStatus = 'Needs optimization';
+                    }
+                }
+
+                html += `
+                    <div style="border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; margin-bottom: 8px; border-left: 4px solid ${statusColor};">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>${category}:</strong> $${amount.toFixed(2)} (${percentage.toFixed(1)}%)
+                                ${bestCard ? `<br><small style="color: #666;">Best card: ${bestCard.name}</small>` : ''}
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 1.2rem;">${statusIcon}</span>
+                                <br><small style="color: ${statusColor};">${optimizationStatus}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            patternsDiv.innerHTML = html;
+        }
+
+        function updateMissedOpportunities() {
+            const missedDiv = document.getElementById('missed-opportunities');
+
+            if (transactions.length === 0 || cards.length === 0) {
+                missedDiv.innerHTML = '<p>We\'ll analyze your past transactions to show where you could have earned more rewards.</p>';
+                return;
+            }
+
+            let totalMissedRewards = 0;
+            const missedByCategory = {};
+
+            transactions.forEach(transaction => {
+                const category = transaction.detectedCategory;
+                const bestCard = findBestCardForCategory(category);
+
+                if (bestCard) {
+                    const bestRate = bestCard.categories[category] || bestCard.defaultRate;
+
+                    // Assume they used a 1% card (worst case)
+                    const actualRewards = transaction.amount * 0.01;
+                    const possibleRewards = transaction.amount * (bestRate / 100);
+                    const missed = possibleRewards - actualRewards;
+
+                    if (missed > 0) {
+                        totalMissedRewards += missed;
+                        if (!missedByCategory[category]) {
+                            missedByCategory[category] = { amount: 0, count: 0 };
+                        }
+                        missedByCategory[category].amount += missed;
+                        missedByCategory[category].count += 1;
+                    }
+                }
+            });
+
+            let html = `<h4>💸 Missed Rewards Opportunities</h4>
+                <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 2rem;">😬</span>
+                        <div>
+                            <strong style="color: #856404;">Total Missed: ~$${totalMissedRewards.toFixed(2)}</strong><br>
+                            <small style="color: #856404;">Suboptimal card usage vs best choice</small>
+                        </div>
+                    </div>
+                </div>`;
+
+            if (Object.keys(missedByCategory).length > 0) {
+                html += `<h5 style="color: #dc3545; margin-bottom: 10px;">🚨 Top Missed Categories</h5>`;
+
+                Object.entries(missedByCategory)
+                    .sort(([,a], [,b]) => b.amount - a.amount)
+                    .slice(0, 3)
+                    .forEach(([category, data]) => {
+                        let icon = '💸';
+                        let categoryName = category;
+
+                        // Category-specific icons
+                        switch(category) {
+                            case 'dining': icon = '🍽️'; categoryName = 'Dining'; break;
+                            case 'grocery': icon = '🛒'; categoryName = 'Grocery'; break;
+                            case 'travel': icon = '✈️'; categoryName = 'Travel'; break;
+                            case 'gas': icon = '⛽'; categoryName = 'Gas'; break;
+                            case 'online': icon = '🖥️'; categoryName = 'Online'; break;
+                            case 'drugstore': icon = '💊'; categoryName = 'Drugstore'; break;
+                            default: icon = '💳'; break;
+                        }
+
+                        html += `
+                            <div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 6px; padding: 10px; margin-bottom: 8px; border-left: 4px solid #dc3545;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-size: 1.2rem;">${icon}</span>
+                                    <div style="flex: 1;">
+                                        <strong style="color: #721c24;">${categoryName}:</strong>
+                                        <span style="color: #721c24;">$${data.amount.toFixed(2)} missed</span>
+                                        <small style="color: #721c24; margin-left: 8px;">(${data.count} transactions)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+            } else {
+                html += `
+                    <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 6px; padding: 15px; text-align: center;">
+                        <span style="font-size: 1.5rem;">🎯</span>
+                        <p style="margin: 5px 0; color: #155724;"><strong>No missed opportunities found!</strong></p>
+                        <p style="margin: 0; color: #155724; font-size: 0.9rem;">You're optimizing your card usage well.</p>
+                    </div>
+                `;
+            }
+
+            missedDiv.innerHTML = html;
+        }
+
+        // Card form handling
+        function setupCardForm() {
+            document.getElementById('card-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addCard();
+            });
+        }
+
+        function addCard() {
+            const name = document.getElementById('card-name').value;
+            const fee = parseFloat(document.getElementById('annual-fee').value) || 0;
+            const defaultRate = parseFloat(document.getElementById('default-rate').value) || 1.0;
+
+            // Get category-specific rates or use default
+            const categories = {
+                general: defaultRate,
+                dining: parseFloat(document.getElementById('rate-dining').value) || defaultRate,
+                gas: parseFloat(document.getElementById('rate-gas').value) || defaultRate,
+                grocery: parseFloat(document.getElementById('rate-grocery').value) || defaultRate,
+                travel: parseFloat(document.getElementById('rate-travel').value) || defaultRate,
+                online: parseFloat(document.getElementById('rate-online').value) || defaultRate,
+                drugstore: parseFloat(document.getElementById('rate-drugstore').value) || defaultRate,
+                wholesale: defaultRate,
+                department: defaultRate,
+                streaming: defaultRate
+            };
+
+            const newCard = {
+                id: Date.now(),
+                name: name,
+                annualFee: fee,
+                defaultRate: defaultRate,
+                categories: categories,
+                benefits: [],
+                expirations: [],
+                signupBonus: null,
+                quarterlyCategories: [] // For rotating category cards
+            };
+
+            cards.push(newCard);
+            saveData();
+            document.getElementById('card-form').reset();
+            updateCardsList();
+            updateDashboard();
+
+            showSuccessMessage('Card added successfully!');
+            updateOfferCardDropdown();
+        }
+
+        // Amex Offers management
+        function setupOfferForm() {
+            document.getElementById('offer-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addOffer();
+            });
+            updateOfferCardDropdown();
+        }
+
+        function updateOfferCardDropdown() {
+            const dropdown = document.getElementById('offer-card');
+            dropdown.innerHTML = '<option value="">Select a card...</option>';
+
+            cards.forEach(card => {
+                const option = document.createElement('option');
+                option.value = card.id;
+                option.textContent = card.name;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function updateOfferFields() {
+            const type = document.getElementById('offer-type').value;
+
+            document.getElementById('spend-get-fields').style.display = type === 'spend_get' ? 'block' : 'none';
+            document.getElementById('percentage-fields').style.display = type === 'percentage' ? 'block' : 'none';
+            document.getElementById('fixed-credit-fields').style.display = type === 'fixed_credit' ? 'block' : 'none';
+        }
+
+        function addOffer() {
+            const cardId = parseInt(document.getElementById('offer-card').value);
+            const merchant = document.getElementById('offer-merchant').value;
+            const type = document.getElementById('offer-type').value;
+            const uses = parseInt(document.getElementById('offer-uses').value) || 1;
+            const expires = document.getElementById('offer-expires').value;
+
+            const card = cards.find(c => c.id === cardId);
+            if (!card) {
+                alert('Please select a valid card');
+                return;
+            }
+
+            const newOffer = {
+                id: Date.now(),
+                cardId: cardId,
+                cardName: card.name,
+                merchant: merchant,
+                type: type,
+                usesRemaining: uses,
+                expires: expires
+            };
+
+            if (type === 'spend_get') {
+                newOffer.minSpend = parseFloat(document.getElementById('offer-min-spend').value) || 0;
+                newOffer.cashback = parseFloat(document.getElementById('offer-cashback').value) || 0;
+            } else if (type === 'percentage') {
+                newOffer.percentage = parseFloat(document.getElementById('offer-percentage').value) || 0;
+                newOffer.maxTotal = parseFloat(document.getElementById('offer-max-total').value) || 0;
+                newOffer.usedAmount = 0; // Track how much of the max we've used
+            } else if (type === 'fixed_credit') {
+                newOffer.monthlyCredit = parseFloat(document.getElementById('offer-monthly-credit').value) || 0;
+            }
+
+            amexOffers.push(newOffer);
+            saveData();
+            document.getElementById('offer-form').reset();
+            updateOffersList();
+            updateOfferCardDropdown();
+
+            showSuccessMessage('Amex offer added successfully!');
+        }
+
+        function updateOffersList() {
+            const offersList = document.getElementById('offers-list');
+
+            if (amexOffers.length === 0) {
+                offersList.innerHTML = '<p>No Amex offers added yet. Add your current offers above to get enhanced recommendations.</p>';
+                return;
+            }
+
+            // Group offers by card
+            const offersByCard = {};
+            amexOffers.forEach(offer => {
+                if (!offersByCard[offer.cardName]) {
+                    offersByCard[offer.cardName] = [];
+                }
+                offersByCard[offer.cardName].push(offer);
+            });
+
+            let html = '';
+            Object.entries(offersByCard).forEach(([cardName, offers]) => {
+                html += `<h4 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">${cardName}</h4>`;
+
+                // Sort offers by expiration date (soonest first)
+                offers.sort((a, b) => new Date(a.expires) - new Date(b.expires));
+
+                offers.forEach(offer => {
+                    const daysUntilExpiry = Math.ceil((new Date(offer.expires) - new Date()) / (1000 * 60 * 60 * 24));
+                    const isExpiringSoon = daysUntilExpiry <= 7;
+                    const cardClass = isExpiringSoon ? 'expiration-warning' : 'card-item';
+
+                    let offerDescription = '';
+                    if (offer.type === 'spend_get') {
+                        offerDescription = `Spend $${offer.minSpend}+, get $${offer.cashback} back`;
+                    } else if (offer.type === 'percentage') {
+                        offerDescription = `${offer.percentage}% back up to $${offer.maxTotal} total`;
+                    } else if (offer.type === 'fixed_credit') {
+                        offerDescription = `$${offer.monthlyCredit}/month credit`;
+                    }
+
+                    html += `
+                        <div class="${cardClass}">
+                            <strong>${offer.merchant}</strong><br>
+                            ${offerDescription}<br>
+                            <small>
+                                Uses: ${offer.usesRemaining} remaining |
+                                Expires: ${offer.expires} (${daysUntilExpiry} days)
+                            </small><br>
+                            <button class="btn btn-danger" style="margin-top: 5px; font-size: 0.8rem;" onclick="removeOffer(${offer.id})">Remove</button>
+                        </div>
+                    `;
+                });
+            });
+
+            offersList.innerHTML = html;
+        }
+
+        function removeOffer(offerId) {
+            if (confirm('Remove this offer?')) {
+                amexOffers = amexOffers.filter(offer => offer.id !== offerId);
+                saveData();
+                updateOffersList();
+            }
+        }
+
+        function checkOffers() {
+            const merchant = document.getElementById('offer-merchant-search').value.toLowerCase();
+            const amount = parseFloat(document.getElementById('offer-amount-search').value) || 0;
+            const resultsDiv = document.getElementById('offer-recommendations');
+
+            if (!merchant || !amount) {
+                resultsDiv.innerHTML = '';
+                return;
+            }
+
+            // Find matching offers
+            const matchingOffers = amexOffers.filter(offer => {
+                const offerMerchant = offer.merchant.toLowerCase().replace('.com', '').replace('.', '');
+                const searchMerchant = merchant.toLowerCase().replace('.com', '').replace('.', '');
+
+                const merchantMatch = offerMerchant.includes(searchMerchant) ||
+                                    searchMerchant.includes(offerMerchant) ||
+                                    offer.merchant.toLowerCase().includes(merchant.toLowerCase());
+
+                return merchantMatch && offer.usesRemaining > 0 && new Date(offer.expires) > new Date();
+            });
+
+            if (matchingOffers.length === 0) {
+                resultsDiv.innerHTML = '<p style="margin-top: 10px;">No matching offers found. Check normal optimization instead.</p>';
+                return;
+            }
+
+            let html = '<h4 style="margin-top: 15px; color: #48bb78;">🎯 Amex Offers Found!</h4>';
+
+            matchingOffers.forEach(offer => {
+                let eligible = false;
+                let cashback = 0;
+                let effectiveRate = 0;
+
+                if (offer.type === 'spend_get' && amount >= offer.minSpend) {
+                    eligible = true;
+                    cashback = offer.cashback;
+                    effectiveRate = (cashback / amount * 100);
+                } else if (offer.type === 'percentage') {
+                    eligible = true;
+                    const potentialCashback = amount * (offer.percentage / 100);
+                    const remainingMaxTotal = offer.maxTotal - (offer.usedAmount || 0);
+                    cashback = Math.min(potentialCashback, remainingMaxTotal);
+                    effectiveRate = (cashback / amount * 100);
+                } else if (offer.type === 'fixed_credit') {
+                    eligible = true;
+                    cashback = offer.monthlyCredit;
+                    effectiveRate = (cashback / amount * 100);
+                }
+
+                if (eligible && cashback > 0) {
+                    html += `
+                        <div class="scenario-result">
+                            <strong>🏆 ${offer.cardName}</strong><br>
+                            <strong>${offer.merchant}:</strong> $${cashback.toFixed(2)} cashback (${effectiveRate.toFixed(1)}% return)<br>
+                            <small>Uses remaining: ${offer.usesRemaining} | Expires: ${offer.expires}</small>
+                        </div>
+                    `;
+                } else if (offer.type === 'spend_get' && amount < offer.minSpend) {
+                    html += `
+                        <div class="expiration-warning">
+                            <strong>${offer.cardName} - ${offer.merchant}</strong><br>
+                            Spend $${(offer.minSpend - amount).toFixed(2)} more to unlock $${offer.cashback} cashback
+                        </div>
+                    `;
+                }
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Debug function to check loaded offers
+        function debugOffers() {
+            console.log('Total offers loaded:', amexOffers.length);
+            amexOffers.forEach((offer, i) => {
+                console.log(`${i+1}. ${offer.merchant} (${offer.cardName}) - ${offer.type} - expires: ${offer.expires}`);
+            });
+            return amexOffers;
+        }
+
+        // Make debug function available in console
+        window.debugOffers = debugOffers;
+
+        function showSuccessMessage(message) {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success';
+            alert.textContent = message;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '1000';
+            document.body.appendChild(alert);
+
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        // Dashboard updates
+        function updateDashboard() {
+            document.getElementById('card-count').textContent = cards.length;
+            document.getElementById('transaction-count').textContent = transactions.length;
+            document.getElementById('merchant-count').textContent = Object.keys(merchantCategories).length;
+
+            const expiringSoon = getExpiringSoon();
+            document.getElementById('expiring-count').textContent = expiringSoon.length;
+
+            updateBestCard();
+            updateExpirationAlerts();
+            updateDashboardRecommendations();
+        }
+
+        function updateBestCard() {
+            if (cards.length === 0) {
+                document.getElementById('best-card').textContent = 'Add cards to see recommendations';
+                return;
+            }
+
+            // For now, show the card with the highest general rate
+            const bestCard = cards.reduce((best, card) =>
+                card.categories.general > best.categories.general ? card : best
+            );
+
+            document.getElementById('best-card').textContent =
+                `${bestCard.name} (${bestCard.categories.general}% general)`;
+        }
+
+        function updateExpirationAlerts() {
+            const alertsDiv = document.getElementById('expiration-alerts');
+            const expiring = getExpiringSoon();
+
+            if (expiring.length === 0) {
+                alertsDiv.innerHTML = '<p>No benefits expiring soon!</p>';
+                return;
+            }
+
+            alertsDiv.innerHTML = expiring.map(exp =>
+                `<div class="expiration-warning">
+                    <strong>${exp.cardName}:</strong> ${exp.benefit} expires ${exp.daysUntil} days
+                </div>`
+            ).join('');
+        }
+
+        function updateDashboardRecommendations() {
+            const recommendationsDiv = document.getElementById('dashboard-recommendations');
+
+            if (Object.keys(merchantCategories).length === 0) {
+                recommendationsDiv.innerHTML = '<p>Upload transaction history to get personalized merchant recommendations.</p>';
+                return;
+            }
+
+            // Get top 2 merchants by spending
+            const topMerchants = Object.values(merchantCategories)
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, 2);
+
+            if (topMerchants.length === 0) {
+                recommendationsDiv.innerHTML = '<p>No merchant data available.</p>';
+                return;
+            }
+
+            let html = '<h4 style="margin-top: 15px; margin-bottom: 10px; color: #667eea;">💡 Smart Recommendations</h4>';
+
+            topMerchants.forEach(merchant => {
+                const bestCard = findBestCardForCategory(merchant.category);
+                html += `
+                    <div class="card-item">
+                        <strong>For ${merchant.name}:</strong><br>
+                        <span class="reward-rate">Use ${bestCard ? bestCard.name : 'Add cards for recommendations'}</span>
+                        <br><small>You've spent $${merchant.totalSpent.toFixed(2)} here</small>
+                    </div>
+                `;
+            });
+
+            recommendationsDiv.innerHTML = html;
+        }
+
+        // Merchant suggestions for quick optimizer
+        function updateMerchantSuggestions() {
+            const category = document.getElementById('quick-category').value;
+            const suggestionsDiv = document.getElementById('merchant-suggestions');
+
+            if (Object.keys(merchantCategories).length === 0) {
+                suggestionsDiv.innerHTML = '';
+                return;
+            }
+
+            // Find merchants in selected category
+            const categoryMerchants = Object.values(merchantCategories)
+                .filter(merchant => merchant.category === category)
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, 3);
+
+            if (categoryMerchants.length === 0) {
+                suggestionsDiv.innerHTML = '';
+                return;
+            }
+
+            let html = '<small style="color: #666;">Your frequents: ';
+            html += categoryMerchants.map(m => m.name).join(', ');
+            html += '</small>';
+
+            suggestionsDiv.innerHTML = html;
+        }
+
+        // Optimization functions
+        function quickOptimize() {
+            const amount = parseFloat(document.getElementById('quick-amount').value);
+            const category = document.getElementById('quick-category').value;
+            const merchant = document.getElementById('quick-merchant').value.trim();
+
+            if (!amount || amount <= 0) {
+                document.getElementById('quick-result').innerHTML =
+                    '<div class="alert alert-warning">Please enter a valid amount</div>';
+                return;
+            }
+
+            const result = optimizeSpending(amount, category, false, merchant);
+            document.getElementById('quick-result').innerHTML = result;
+        }
+
+        function calculateRewards(amount, category, card) {
+            const categoryRate = card.categories[category] || card.categories.general || card.defaultRate || 1.0;
+            return amount * (categoryRate / 100); // Convert percentage to cash back value
+        }
+
+        function optimizePurchase() {
+            const amount = parseFloat(document.getElementById('purchase-amount').value);
+            const category = document.getElementById('purchase-category').value;
+            const merchant = document.getElementById('purchase-merchant').value.trim();
+
+            if (!amount || amount <= 0) {
+                document.getElementById('purchase-optimization-results').innerHTML =
+                    '<div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px; padding: 15px; color: #856404;">⚠️ Please enter a valid purchase amount</div>';
+                return;
+            }
+
+            if (cards.length === 0) {
+                document.getElementById('purchase-optimization-results').innerHTML =
+                    '<div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px; padding: 15px; color: #721c24;">⚠️ Please load your cards first by clicking "🔄 Load Cards & Data" above</div>';
+                return;
+            }
+
+            // Calculate rewards for each card
+            const results = [];
+
+            cards.forEach(card => {
+                const baseRewards = calculateRewards(amount, category, card);
+
+                // Check for applicable Amex offers
+                const allApplicableOffers = merchant ? findApplicableOffers(amount, merchant) : [];
+                const applicableOffers = allApplicableOffers.filter(offer => offer.cardId === card.id);
+
+                let offerBonus = 0;
+                let offerDetails = '';
+
+                if (applicableOffers.length > 0) {
+                    const offer = applicableOffers[0]; // Use the best offer
+                    if (offer.type === 'spend_get' && amount >= offer.minSpend) {
+                        offerBonus = offer.cashback;
+                        offerDetails = `🎉 Amex Offer: Spend $${offer.minSpend}+, get $${offer.cashback} back`;
+                    } else if (offer.type === 'percentage') {
+                        offerBonus = (amount * (offer.percentage / 100));
+                        if (offer.maxTotal && offerBonus > offer.maxTotal) {
+                            offerBonus = offer.maxTotal;
+                        }
+                        offerDetails = `🎉 Amex Offer: ${offer.percentage}% cash back (max $${offer.maxTotal || 'no limit'})`;
+                    }
+                }
+
+                const totalRewards = baseRewards + offerBonus;
+
+                results.push({
+                    card,
+                    baseRewards,
+                    offerBonus,
+                    totalRewards,
+                    offerDetails
+                });
+            });
+
+            // Sort by total rewards
+            results.sort((a, b) => b.totalRewards - a.totalRewards);
+
+            // Generate detailed comparison
+            let html = '<div style="background: #f8f9fa; border-radius: 10px; padding: 20px;">';
+            html += `<h3 style="margin-bottom: 15px; color: #495057;">💰 Rewards Comparison for $${amount.toFixed(2)}</h3>`;
+
+            results.forEach((result, index) => {
+                const isRecommended = index === 0;
+                const cardColor = result.card.name.includes('Chase') ? '#667eea' : '#e74c3c';
+                const borderStyle = isRecommended ? `3px solid #28a745` : `2px solid ${cardColor}`;
+                const bgColor = isRecommended ? '#d4edda' : 'white';
+
+                html += `<div style="border: ${borderStyle}; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: ${bgColor}; position: relative;">`;
+
+                if (isRecommended) {
+                    html += '<div style="position: absolute; top: -8px; right: 15px; background: #28a745; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">RECOMMENDED</div>';
+                }
+
+                html += `<div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">`;
+                html += `<div style="flex: 1; min-width: 200px;">`;
+                html += `<h4 style="color: ${cardColor}; margin-bottom: 8px;">${result.card.name}</h4>`;
+
+                const categoryRate = result.card.categories[category] || result.card.categories.general || result.card.defaultRate;
+                html += `<p style="margin: 4px 0; color: #666;"><strong>Base Rate:</strong> ${categoryRate}x on ${category}</p>`;
+                html += `<p style="margin: 4px 0;"><strong>Base Rewards:</strong> $${result.baseRewards.toFixed(2)}</p>`;
+
+                if (result.offerBonus > 0) {
+                    html += `<p style="margin: 4px 0; color: #28a745;"><strong>Offer Bonus:</strong> +$${result.offerBonus.toFixed(2)}</p>`;
+                    html += `<p style="margin: 4px 0; font-size: 0.9rem; color: #28a745;">${result.offerDetails}</p>`;
+                }
+
+                html += `</div>`;
+                html += `<div style="text-align: right; flex-shrink: 0;">`;
+                html += `<div style="font-size: 1.5rem; font-weight: bold; color: ${isRecommended ? '#28a745' : cardColor};">$${result.totalRewards.toFixed(2)}</div>`;
+                html += `<div style="font-size: 0.9rem; color: #666;">Total Value</div>`;
+                html += `</div>`;
+                html += `</div>`;
+                html += `</div>`;
+            });
+
+            // Add decision summary
+            const best = results[0];
+            const difference = best.totalRewards - (results[1]?.totalRewards || 0);
+
+            html += `<div style="background: #e8f5e8; border: 2px solid #28a745; border-radius: 8px; padding: 15px; text-align: center;">`;
+            html += `<h4 style="color: #28a745; margin-bottom: 10px;">💡 Recommendation</h4>`;
+            html += `<p style="margin-bottom: 8px;">Use your <strong>${best.card.name}</strong> for this purchase!</p>`;
+            if (difference > 0) {
+                html += `<p style="color: #666; font-size: 0.9rem;">You'll earn $${difference.toFixed(2)} more than your other card.</p>`;
+            }
+            html += `</div>`;
+
+            html += '</div>';
+
+            document.getElementById('purchase-optimization-results').innerHTML = html;
+        }
+
+        function runScenarioOptimization() {
+            const amount = parseFloat(document.getElementById('scenario-amount').value);
+            const category = document.getElementById('scenario-category').value;
+
+            if (!amount || amount <= 0) {
+                document.getElementById('optimization-results').innerHTML =
+                    '<div class="alert alert-warning">Please enter a valid amount</div>';
+                return;
+            }
+
+            const result = optimizeSpending(amount, category, true);
+            document.getElementById('optimization-results').innerHTML = result;
+        }
+
+        function optimizeSpending(amount, category, detailed = false, merchantName = '') {
+            if (cards.length === 0) {
+                return '<div class="alert alert-warning">Add some credit cards first to see optimization recommendations</div>';
+            }
+
+            // First check for applicable Amex offers
+            const applicableOffers = findApplicableOffers(amount, merchantName);
+
+            if (applicableOffers.length > 0) {
+                // Amex offers found - they usually beat normal earning rates
+                const bestOffer = applicableOffers.reduce((best, current) =>
+                    current.effectiveCashback > best.effectiveCashback ? current : best
+                );
+
+                if (!detailed) {
+                    return `<div class="scenario-result">
+                        <strong>🎯 Amex Offer Found!</strong><br>
+                        <strong>Best Choice:</strong> ${bestOffer.cardName}<br>
+                        <strong>Offer:</strong> $${bestOffer.effectiveCashback.toFixed(2)} cashback (${bestOffer.effectiveRate.toFixed(1)}% return)<br>
+                        <strong>Merchant:</strong> ${bestOffer.merchant}<br>
+                        <small>Uses remaining: ${bestOffer.usesRemaining} | Expires: ${bestOffer.expires}</small>
+                    </div>`;
+                }
+
+                // Detailed view with offers first
+                let html = '<h4>🎯 Amex Offers Available</h4>';
+                applicableOffers.forEach((offer, index) => {
+                    const icon = index === 0 ? '🎯' : '💰';
+                    html += `<div class="scenario-result">
+                        <strong>${icon} ${offer.cardName} - ${offer.merchant}</strong><br>
+                        Cashback: $${offer.effectiveCashback.toFixed(2)} (${offer.effectiveRate.toFixed(1)}% return)<br>
+                        <small>Uses: ${offer.usesRemaining} | Expires: ${offer.expires}</small>
+                    </div>`;
+                });
+
+                html += '<h4 style="margin-top: 20px;">📊 Normal Card Rates (for comparison)</h4>';
+            } else {
+                // No offers found, use normal optimization
+                if (!detailed) {
+                    return optimizeNormalCards(amount, category, false);
+                }
+
+                let html = '';
+                if (merchantName) {
+                    html += `<div class="alert alert-warning">
+                        <strong>No Amex offers found for "${merchantName}"</strong><br>
+                        Showing normal card optimization instead.
+                    </div>`;
+                }
+                return html + optimizeNormalCards(amount, category, true);
+            }
+
+            // Add normal card comparison below offers
+            return html + optimizeNormalCards(amount, category, true);
+        }
+
+        function findApplicableOffers(amount, merchantName = '') {
+            if (!merchantName) return [];
+
+            return amexOffers.filter(offer => {
+                // Check if offer matches merchant and is still valid
+                const offerMerchant = offer.merchant.toLowerCase().replace('.com', '').replace('.', '');
+                const searchMerchant = merchantName.toLowerCase().replace('.com', '').replace('.', '');
+
+                const merchantMatch = offerMerchant.includes(searchMerchant) ||
+                                    searchMerchant.includes(offerMerchant) ||
+                                    offer.merchant.toLowerCase().includes(merchantName.toLowerCase()) ||
+                                    merchantName.toLowerCase().includes(offer.merchant.toLowerCase());
+
+                const isValid = offer.usesRemaining > 0 && new Date(offer.expires) > new Date();
+
+                console.log(`Checking offer: ${offer.merchant}, search: ${merchantName}, match: ${merchantMatch}, valid: ${isValid}`);
+
+                if (!merchantMatch || !isValid) return false;
+
+                // Calculate cashback for this offer
+                let effectiveCashback = 0;
+
+                if (offer.type === 'spend_get' && amount >= offer.minSpend) {
+                    effectiveCashback = offer.cashback;
+                } else if (offer.type === 'percentage') {
+                    const potentialCashback = amount * (offer.percentage / 100);
+                    const remainingMaxTotal = offer.maxTotal - (offer.usedAmount || 0);
+                    effectiveCashback = Math.min(potentialCashback, remainingMaxTotal);
+                } else if (offer.type === 'fixed_credit') {
+                    effectiveCashback = Math.min(offer.monthlyCredit, amount);
+                }
+
+                if (effectiveCashback > 0) {
+                    offer.effectiveCashback = effectiveCashback;
+                    offer.effectiveRate = (effectiveCashback / amount) * 100;
+                    return true;
+                }
+
+                return false;
+            }).sort((a, b) => b.effectiveCashback - a.effectiveCashback);
+        }
+
+        function optimizeNormalCards(amount, category, detailed = false) {
+            // Calculate rewards for each card using normal rates
+            const cardResults = cards.map(card => {
+                const rate = card.categories[category] || card.defaultRate;
+                const rewards = (amount * rate / 100);
+                return {
+                    card: card,
+                    rate: rate,
+                    rewards: rewards,
+                    annualFee: card.annualFee
+                };
+            });
+
+            // Sort by rewards (highest first)
+            cardResults.sort((a, b) => b.rewards - a.rewards);
+
+            const bestCard = cardResults[0];
+
+            if (!detailed) {
+                return `<div class="scenario-result">
+                    <strong>Best Choice:</strong> ${bestCard.card.name}<br>
+                    <strong>Rewards:</strong> ${bestCard.rewards.toFixed(2)} points (${bestCard.rate}% rate)<br>
+                    <strong>Value:</strong> ~$${(bestCard.rewards * 0.01).toFixed(2)}
+                </div>`;
+            }
+
+            // Detailed view with all cards comparison
+            let html = '';
+
+            cardResults.forEach((result, index) => {
+                const bgClass = index === 0 ? 'scenario-result' : 'card-item';
+                const icon = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '📄';
+
+                html += `<div class="${bgClass}">
+                    <strong>${icon} ${result.card.name}</strong><br>
+                    Rate: ${result.rate}% | Rewards: ${result.rewards.toFixed(2)} | Value: ~$${(result.rewards * 0.01).toFixed(2)}
+                    ${result.annualFee > 0 ? `<br><small>Annual Fee: $${result.annualFee}</small>` : ''}
+                </div>`;
+            });
+
+            return html;
+        }
+
+        // Cards list management
+        function updateCardsList() {
+            const cardsList = document.getElementById('cards-list');
+
+            if (cards.length === 0) {
+                cardsList.innerHTML = '<p>No cards added yet. Upload documents or add cards manually to get started.</p>';
+                return;
+            }
+
+            cardsList.innerHTML = cards.map(card => `
+                <div class="card-item">
+                    <h4>${card.name}</h4>
+                    <p><strong>Annual Fee:</strong> $${card.annualFee}</p>
+                    <p><strong>Reward Rates:</strong></p>
+                    <div>
+                        ${Object.entries(card.categories).map(([cat, rate]) =>
+                            `<span class="reward-rate">${cat}: ${rate}%</span>`
+                        ).join('')}
+                    </div>
+                    <button class="btn btn-danger" style="margin-top: 10px;" onclick="removeCard(${card.id})">Remove Card</button>
+                </div>
+            `).join('');
+        }
+
+        function removeCard(cardId) {
+            if (confirm('Are you sure you want to remove this card?')) {
+                cards = cards.filter(card => card.id !== cardId);
+                saveData();
+                updateCardsList();
+                updateDashboard();
+            }
+        }
+
+        // Alerts and expirations
+        function getExpiringSoon() {
+            const cutoffDays = alertSettings.days;
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() + cutoffDays);
+
+            // For now, return empty array since we don't have expiration data
+            // This will be populated when document parsing is implemented
+            return [];
+        }
+
+        function updateAlertsTab() {
+            const alertsDiv = document.getElementById('all-expirations');
+            const expiring = getExpiringSoon();
+
+            if (expiring.length === 0) {
+                alertsDiv.innerHTML = '<p>No upcoming expirations found. Add cards with benefit information to enable tracking.</p>';
+                return;
+            }
+
+            // Will be implemented when we have actual expiration data
+            alertsDiv.innerHTML = '<p>Expiration tracking will be available once you add cards with benefit details.</p>';
+        }
+
+        function updateAlertSettings() {
+            alertSettings.days = parseInt(document.getElementById('alert-days').value);
+            saveData();
+            updateDashboard();
+            showSuccessMessage('Alert settings updated!');
+        }
+
+        function analyzeAnnualFees() {
+            const diningSpend = parseFloat(document.getElementById('annual-dining').value) || 0;
+            const travelSpend = parseFloat(document.getElementById('annual-travel').value) || 0;
+            const grocerySpend = parseFloat(document.getElementById('annual-grocery').value) || 0;
+            const otherSpend = parseFloat(document.getElementById('annual-other').value) || 0;
+
+            if (!diningSpend && !travelSpend && !grocerySpend && !otherSpend) {
+                document.getElementById('fee-analysis-results').innerHTML =
+                    '<div class="alert alert-warning">Please enter your spending amounts to see analysis</div>';
+                return;
+            }
+
+            const spendingProfile = {
+                dining: diningSpend,
+                travel: travelSpend,
+                grocery: grocerySpend,
+                gas: otherSpend * 0.1, // Estimate 10% for gas
+                general: otherSpend * 0.9 // Rest as general
+            };
+
+            let analysis = '<h4>💡 Annual Fee Analysis Results</h4>';
+
+            cards.forEach(card => {
+                const annualRewards = calculateAnnualRewards(card, spendingProfile);
+                const netValue = annualRewards - card.annualFee;
+                const worthIt = netValue > 0;
+
+                const statusClass = worthIt ? 'scenario-result' : 'expiration-warning';
+                const status = worthIt ? '✅ Worth Keeping' : '⚠️ Consider Downgrading';
+                const breakeven = card.annualFee > 0 ? Math.round(card.annualFee / (card.defaultRate / 100)) : 0;
+
+                analysis += `<div class="${statusClass}">
+                    <strong>${card.name}</strong> ${status}<br>
+                    Annual Rewards: $${annualRewards.toFixed(2)} |
+                    Annual Fee: $${card.annualFee} |
+                    Net Value: $${netValue.toFixed(2)}
+                    ${card.annualFee > 0 ? `<br><small>Breakeven spending: ~$${breakeven.toLocaleString()}</small>` : ''}
+                </div>`;
+            });
+
+            document.getElementById('fee-analysis-results').innerHTML = analysis;
+        }
+
+        function calculateAnnualRewards(card, spendingProfile) {
+            let totalRewards = 0;
+
+            Object.entries(spendingProfile).forEach(([category, spending]) => {
+                const rate = card.categories[category] || card.defaultRate;
+                totalRewards += (spending * rate / 100);
+            });
+
+            return totalRewards;
+        }
+
+        // Data export/import functions
+        function exportData() {
+            const exportData = {
+                cards: cards,
+                transactions: transactions,
+                merchantCategories: merchantCategories,
+                amexOffers: amexOffers,
+                alertSettings: alertSettings,
+                exportDate: new Date().toISOString(),
+                version: '3.0'
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `credit-cards-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showSuccessMessage('Data exported successfully!');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+
+                    if (importedData.cards && Array.isArray(importedData.cards)) {
+                        const transactionCount = importedData.transactions ? importedData.transactions.length : 0;
+                        const offerCount = importedData.amexOffers ? importedData.amexOffers.length : 0;
+                        const confirmMessage = `Import ${importedData.cards.length} cards${transactionCount > 0 ? `, ${transactionCount} transactions` : ''}${offerCount > 0 ? `, ${offerCount} offers` : ''}? This will replace your current data.`;
+
+                        if (confirm(confirmMessage)) {
+                            cards = importedData.cards;
+                            transactions = importedData.transactions || [];
+                            merchantCategories = importedData.merchantCategories || {};
+                            amexOffers = importedData.amexOffers || [];
+                            alertSettings = importedData.alertSettings || { days: 14 };
+
+                            // Reanalyze merchants if we have transactions but no merchant data
+                            if (transactions.length > 0 && Object.keys(merchantCategories).length === 0) {
+                                analyzeMerchants();
+                            }
+
+                            saveData();
+                            updateDashboard();
+                            updateCardsList();
+                            updateOffersList();
+                            updateTransactionAnalysis();
+                            document.getElementById('alert-days').value = alertSettings.days;
+
+                            let successMsg = `Successfully imported ${cards.length} cards`;
+                            if (transactionCount > 0) successMsg += ` and ${transactionCount} transactions`;
+                            if (offerCount > 0) successMsg += ` and ${offerCount} offers`;
+                            showSuccessMessage(successMsg + '!');
+                        }
+                    } else {
+                        throw new Error('Invalid file format');
+                    }
+                } catch (error) {
+                    alert('Error importing file: Invalid format or corrupted data');
+                }
+            };
+            reader.readAsText(file);
+
+            // Reset file input
+            input.value = '';
+        }
+
+        // Data persistence
+        function saveData() {
+            localStorage.setItem('creditCardOptimizer', JSON.stringify({
+                cards: cards,
+                transactions: transactions,
+                merchantCategories: merchantCategories,
+                amexOffers: amexOffers,
+                alertSettings: alertSettings,
+                version: '3.0'
+            }));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('creditCardOptimizer');
+            if (saved) {
+                const data = JSON.parse(saved);
+                cards = data.cards || [];
+                transactions = data.transactions || [];
+                merchantCategories = data.merchantCategories || {};
+                amexOffers = data.amexOffers || [];
+                alertSettings = data.alertSettings || { days: 14 };
+
+                // Update UI elements
+                document.getElementById('alert-days').value = alertSettings.days;
+
+                // Reanalyze if we have transaction data
+                if (transactions.length > 0 && Object.keys(merchantCategories).length === 0) {
+                    analyzeMerchants();
+                }
+            }
+        }
+
+        // Data management functions
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                cards = [];
+                transactions = [];
+                merchantCategories = {};
+                amexOffers = [];
+                alertSettings = { days: 14 };
+
+                localStorage.removeItem('creditCardOptimizer');
+
+                updateDashboard();
+                updateCardsList();
+                updateOffersList();
+                updateTransactionAnalysis();
+                document.getElementById('alert-days').value = alertSettings.days;
+
+                showSuccessMessage('All data cleared successfully!');
+            }
+        }
+
+        // Sample data for testing
+        function loadSampleData() {
+            if (cards.length > 0) return;
+
+            cards = [
+                {
+                    id: 1,
+                    name: 'Chase Sapphire Reserve',
+                    annualFee: 795,
+                    defaultRate: 1.0,
+                    categories: {
+                        general: 1.0,
+                        dining: 3.0,      // 3x on dining worldwide
+                        gas: 1.0,
+                        grocery: 1.0,
+                        travel: 8.0,      // 8x on Chase Travel, 4x on direct flights/hotels
+                        online: 1.0,
+                        drugstore: 1.0,
+                        wholesale: 1.0,
+                        department: 1.0,
+                        streaming: 1.0
+                    },
+                    benefits: [
+                        '$300 annual travel credit',
+                        'Up to $500 The Edit hotel credits (through 12/31/2026)',
+                        '$300 dining credit - Sapphire Exclusive Tables (through 6/30/2026)',
+                        '$120 TSA PreCheck/Global Entry credit (every 4 years)',
+                        'Complimentary DashPass (through 12/31/2027)',
+                        'Chase Sapphire + Priority Pass lounge access ($850+ value)',
+                        'Apple TV + Apple Music ($288 value)',
+                        '$300 StubHub credits',
+                        'IHG Platinum Elite Status',
+                        'Comprehensive travel protections'
+                    ],
+                    credits: [
+                        { type: 'travel', amount: 300, period: 'annual', description: 'Annual travel credit' },
+                        { type: 'hotel', amount: 500, period: 'annual', description: 'The Edit hotel credits', expires: '2026-12-31' },
+                        { type: 'dining', amount: 300, period: 'annual', description: 'Sapphire Exclusive Tables', expires: '2026-06-30' },
+                        { type: 'tsa', amount: 120, period: 'every_4_years', description: 'TSA PreCheck/Global Entry' },
+                        { type: 'dashpass', amount: 120, period: 'annual', description: 'DashPass membership', expires: '2027-12-31' }
+                    ],
+                    expirations: []
+                },
+                {
+                    id: 2,
+                    name: 'Delta SkyMiles Platinum Amex',
+                    annualFee: 350,
+                    defaultRate: 1.0,
+                    categories: {
+                        general: 1.0,
+                        dining: 2.0,        // 2x at restaurants worldwide
+                        gas: 1.0,
+                        grocery: 2.0,       // 2x at U.S. supermarkets
+                        travel: 3.0,        // 3x on Delta + hotels
+                        online: 1.0,
+                        drugstore: 1.0,
+                        wholesale: 1.0,
+                        department: 1.0,
+                        streaming: 1.0
+                    },
+                    benefits: [
+                        'Annual Companion Certificate (Main Cabin)',
+                        'Free checked bags for you + 8 companions',
+                        'Priority boarding',
+                        '2,500 MQDs annually',
+                        'Uber One credit ($9.99/month through June 2026)'
+                    ],
+                    credits: [
+                        { type: 'uber', amount: 120, period: 'annual', description: 'Uber One credit', expires: '2026-06-30' }
+                    ],
+                    expirations: []
+                }
+            ];
+
+            // Add sample transaction history
+            const sixMonthsAgo = new Date();
+            sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+            transactions = [
+                { id: 1, date: '2025-12-15', description: 'Starbucks Store #1234', amount: 12.50, detectedCategory: 'dining', merchant: 'Starbucks', cardName: 'Chase Sapphire Reserve' },
+                { id: 2, date: '2025-12-14', description: 'Amazon.com', amount: 89.99, detectedCategory: 'online', merchant: 'Amazon', cardName: 'Delta SkyMiles Platinum Amex' },
+                { id: 3, date: '2025-12-13', description: 'Shell Gas Station', amount: 45.67, detectedCategory: 'gas', merchant: 'Shell', cardName: 'Delta SkyMiles Platinum Amex' },
+                { id: 4, date: '2025-12-12', description: 'Whole Foods Market', amount: 127.34, detectedCategory: 'grocery', merchant: 'Whole Foods', cardName: 'Delta SkyMiles Platinum Amex' },
+                { id: 5, date: '2025-12-11', description: 'McDonald\'s', amount: 8.99, detectedCategory: 'dining', merchant: 'McDonald\'s', cardName: 'Chase Sapphire Reserve' },
+                { id: 6, date: '2025-12-10', description: 'CVS Pharmacy', amount: 23.45, detectedCategory: 'drugstore', merchant: 'CVS', cardName: 'Delta SkyMiles Platinum Amex' },
+                { id: 7, date: '2025-12-09', description: 'Target Store', amount: 56.78, detectedCategory: 'department', merchant: 'Target', cardName: 'Delta SkyMiles Platinum Amex' },
+                { id: 8, date: '2025-12-08', description: 'Netflix.com', amount: 15.99, detectedCategory: 'streaming', merchant: 'Netflix', cardName: 'Chase Sapphire Reserve' },
+                { id: 9, date: '2025-12-07', description: 'Chipotle', amount: 14.25, detectedCategory: 'dining', merchant: 'Chipotle', cardName: 'Chase Sapphire Reserve' },
+                { id: 10, date: '2025-12-06', description: 'Delta Airlines', amount: 456.78, detectedCategory: 'travel', merchant: 'Delta Airlines', cardName: 'Chase Sapphire Reserve' },
+                { id: 11, date: '2025-12-05', description: 'Marriott Hotel', amount: 289.50, detectedCategory: 'travel', merchant: 'Marriott', cardName: 'Chase Sapphire Reserve' },
+                { id: 12, date: '2025-12-04', description: 'Ruth\'s Chris', amount: 125.75, detectedCategory: 'dining', merchant: 'Ruth\'s Chris', cardName: 'Chase Sapphire Reserve' }
+            ];
+
+            // Analyze the sample transactions
+            analyzeMerchants();
+            saveData();
+            updateDashboard();
+            updateCardsList();
+            updateTransactionAnalysis();
+            showSuccessMessage('Your 2-card strategy loaded: Chase Sapphire Reserve + Delta SkyMiles Platinum!');
+        }
+
+        function loadSampleOffers() {
+            if (cards.length === 0) {
+                alert('Please load your cards first before adding offers.');
+                return;
+            }
+
+            // Find the Delta Platinum card for offers
+            const deltaPlat = cards.find(c => c.name.includes('Delta') && c.name.includes('Platinum'));
+
+            if (!deltaPlat) {
+                alert('Delta Platinum Amex not found. Please ensure your cards are loaded.');
+                return;
+            }
+
+            // Clear existing offers
+            amexOffers = [];
+
+            // Add Delta Platinum Amex offers
+            const platinumOffers = [
+                { merchant: 'VistaPrint', type: 'spend_get', minSpend: 100, cashback: 25, expires: '2026-04-30' },
+                { merchant: '1800Flowers.com', type: 'spend_get', minSpend: 50, cashback: 15, expires: '2026-07-31', uses: 4 },
+                { merchant: 'Canon.com', type: 'percentage', percentage: 4, maxTotal: 250, expires: '2026-05-03' },
+                { merchant: 'YouTube TV', type: 'spend_get', minSpend: 44.99, cashback: 20, expires: '2026-07-15', uses: 2 },
+                { merchant: 'Ray-Ban', type: 'spend_get', minSpend: 175, cashback: 35, expires: '2026-09-07', uses: 2 },
+                { merchant: 'North Italia', type: 'spend_get', minSpend: 80, cashback: 15, expires: '2026-05-26', uses: 2 },
+                { merchant: 'Levis', type: 'spend_get', minSpend: 150, cashback: 35, expires: '2026-07-18' },
+                { merchant: 'Sixt.com', type: 'spend_get', minSpend: 500, cashback: 100, expires: '2026-05-31' },
+                { merchant: 'OLIPOP', type: 'spend_get', minSpend: 60, cashback: 15, expires: '2026-07-15' }
+            ];
+
+            // Add all Delta Platinum offers
+            platinumOffers.forEach(offer => {
+                amexOffers.push({
+                    id: Date.now() + Math.random(),
+                    cardId: deltaPlat.id,
+                    cardName: deltaPlat.name,
+                    merchant: offer.merchant,
+                    type: offer.type,
+                    minSpend: offer.minSpend,
+                    cashback: offer.cashback,
+                    percentage: offer.percentage,
+                    maxTotal: offer.maxTotal,
+                    usedAmount: 0,
+                    usesRemaining: offer.uses || 1,
+                    expires: offer.expires
+                });
+            });
+
+            saveData();
+            updateOffersList();
+            showSuccessMessage(`Loaded ${amexOffers.length} Amex offers for your 2-card strategy!`);
+        }
+
+        function loadRealTransactions() {
+            // Clear existing sample transactions
+            transactions = [];
+
+            // Your actual 2026 spending data (top merchants and patterns)
+            const realTransactions = [
+                // Travel & Hotels
+                { merchant: 'Hilton Hotels', amount: 3998.86, category: 'travel', frequency: 18, description: 'Hotel stays' },
+                { merchant: 'Delta Air Lines', amount: 2204.51, category: 'travel', frequency: 31, description: 'Flights' },
+
+                // Grocery & Food
+                { merchant: 'Walmart', amount: 2547.89, category: 'grocery', frequency: 47, description: 'Grocery shopping' },
+                { merchant: 'Target', amount: 1885.34, category: 'department', frequency: 52, description: 'General shopping' },
+                { merchant: 'Lowe\'s Foods', amount: 1654.23, category: 'grocery', frequency: 71, description: 'Grocery shopping' },
+
+                // Online & Retail
+                { merchant: 'Amazon', amount: 2118.67, category: 'online', frequency: 68, description: 'Online shopping' },
+
+                // Dining
+                { merchant: 'Papa Johns', amount: 456.77, category: 'dining', frequency: 22, description: 'Pizza delivery' },
+                { merchant: 'McDonald\'s', amount: 389.47, category: 'dining', frequency: 24, description: 'Fast food' },
+                { merchant: 'Chick-fil-A', amount: 267.93, category: 'dining', frequency: 12, description: 'Fast food' },
+
+                // Additional merchants from your data
+                { merchant: 'Fresh Market', amount: 445.67, category: 'grocery', frequency: 8, description: 'Premium groceries' },
+                { merchant: 'Food Lion', amount: 567.23, category: 'grocery', frequency: 15, description: 'Grocery shopping' },
+                { merchant: 'Marriott', amount: 1245.50, category: 'travel', frequency: 6, description: 'Hotel stays' },
+                { merchant: 'Enterprise Rent-A-Car', amount: 678.90, category: 'travel', frequency: 9, description: 'Car rental' },
+                { merchant: 'Starbucks', amount: 234.56, category: 'dining', frequency: 18, description: 'Coffee' },
+                { merchant: 'Shell', amount: 345.67, category: 'gas', frequency: 12, description: 'Gas station' },
+                { merchant: 'CVS', amount: 189.45, category: 'drugstore', frequency: 14, description: 'Pharmacy' }
+            ];
+
+            // Convert to transaction format and create individual transactions
+            let transactionId = 1;
+            const today = new Date();
+
+            realTransactions.forEach(merchant => {
+                // Create multiple transactions based on frequency
+                const avgPerTransaction = merchant.amount / merchant.frequency;
+
+                for (let i = 0; i < Math.min(merchant.frequency, 20); i++) {
+                    // Spread transactions over the past 4 months
+                    const transactionDate = new Date(today.getTime() - (Math.random() * 120 * 24 * 60 * 60 * 1000));
+                    const amount = avgPerTransaction + (Math.random() * avgPerTransaction * 0.3 - avgPerTransaction * 0.15);
+
+                    transactions.push({
+                        id: transactionId++,
+                        date: transactionDate.toISOString().split('T')[0],
+                        description: merchant.description,
+                        merchant: merchant.merchant,
+                        amount: Math.max(amount, 5), // Minimum $5 transaction
+                        detectedCategory: merchant.category,
+                        cardName: 'Current Card Usage',
+                        sourceFile: 'real-spending-data'
+                    });
+                }
+            });
+
+            // Analyze the new transaction data
+            analyzeMerchants();
+            saveData();
+            updateDashboard();
+            updateTransactionAnalysis();
+
+            showSuccessMessage(`Loaded ${transactions.length} real transactions from your 2026 spending!`);
+
+            // Show real optimization insights
+            setTimeout(() => {
+                showRealOptimizationInsights();
+            }, 1000);
+        }
+
+        function showRealOptimizationInsights() {
+            const insights = calculateRealOptimizationWithOffers();
+            showVendorMappingRecommendations();
+        }
+
+        function showVendorMappingRecommendations() {
+            const recommendationsHTML = `
+                <div style="background: #f8f9fa; border: 2px solid #28a745; border-radius: 10px; padding: 20px; margin-top: 20px;">
+                    <h3 style="color: #28a745; margin-bottom: 15px;">🎯 Your Personalized Vendor Mapping Guide</h3>
+                    <p style="margin-bottom: 20px; color: #495057;">Based on your actual $17K+ spending patterns, here's which card to use for maximum rewards:</p>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea;">
+                            <h4 style="color: #667eea; margin-bottom: 10px;">💎 Chase Sapphire Reserve</h4>
+                            <p style="font-weight: bold; margin-bottom: 10px;">Use for ALL dining + premium travel:</p>
+                            <ul style="margin-bottom: 15px; padding-left: 20px;">
+                                <li><strong>Papa Johns</strong> ($457) - 3x dining = $41 value</li>
+                                <li><strong>McDonald's</strong> ($389) - 3x dining = $35 value</li>
+                                <li><strong>Chick-fil-A</strong> ($268) - 3x dining = $24 value</li>
+                                <li><strong>Starbucks</strong> ($235) - 3x dining = $21 value</li>
+                                <li><strong>Hilton Hotels</strong> ($3,999) - 4x hotels = $480 value</li>
+                                <li><strong>Marriott Hotels</strong> ($1,246) - 4x hotels = $150 value</li>
+                                <li><strong>Enterprise Car Rental</strong> ($679) - 4x travel = $82 value</li>
+                            </ul>
+                            <p style="font-size: 0.9rem; color: #6c757d;">Book through Chase Travel for 8x on hotels/flights</p>
+                        </div>
+
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                            <h4 style="color: #e74c3c; margin-bottom: 10px;">✈️ Delta SkyMiles Platinum Amex</h4>
+                            <p style="font-weight: bold; margin-bottom: 10px;">Use for groceries + Delta travel:</p>
+                            <ul style="margin-bottom: 15px; padding-left: 20px;">
+                                <li><strong>Walmart</strong> ($2,548) - 2x grocery = $153 value</li>
+                                <li><strong>Lowe's Foods</strong> ($1,654) - 2x grocery = $99 value</li>
+                                <li><strong>Food Lion</strong> ($567) - 2x grocery = $34 value</li>
+                                <li><strong>Fresh Market</strong> ($446) - 2x grocery = $27 value</li>
+                                <li><strong>Delta Airlines</strong> ($2,205) - 3x Delta = $199 value</li>
+                            </ul>
+                            <p style="font-size: 0.9rem; color: #6c757d;">Target counts as department store (1x), but check for Amex offers</p>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px solid #dee2e6;">
+                        <h4 style="color: #6f42c1; margin-bottom: 10px;">⚡ Quick Decision Rules</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; font-size: 0.9rem;">
+                            <div>
+                                <strong>🍽️ Dining:</strong><br>
+                                Always CSR (3x)
+                            </div>
+                            <div>
+                                <strong>🛒 Groceries:</strong><br>
+                                Always Amex (2x)
+                            </div>
+                            <div>
+                                <strong>✈️ Travel:</strong><br>
+                                Delta flights: Amex (3x)<br>
+                                All hotels: CSR (4x)<br>
+                                Other flights: CSR (4x)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-top: 15px;">
+                        <h4 style="color: #856404; margin-bottom: 10px;">💰 Potential Annual Value</h4>
+                        <p style="margin-bottom: 10px; color: #856404;">With optimal card usage on your spending patterns:</p>
+                        <ul style="padding-left: 20px; color: #856404;">
+                            <li><strong>Grocery optimization:</strong> +$313/year (using Amex 2x vs CSR 1x)</li>
+                            <li><strong>Dining optimization:</strong> +$121/year (using CSR 3x vs Amex 2x)</li>
+                            <li><strong>Travel optimization:</strong> +$912/year (CSR 4x on all hotels, Amex 3x on Delta)</li>
+                        </ul>
+                        <p style="margin-top: 10px; font-weight: bold; color: #856404;">Total optimization potential: ~$1,346/year</p>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 15px;">
+                        <button class="btn" onclick="this.parentElement.parentElement.style.display='none'">Got it! 👍</button>
+                    </div>
+                </div>
+            `;
+
+            // Add to smart recommendations section
+            const smartRec = document.getElementById('smart-recommendations');
+            if (smartRec) {
+                smartRec.innerHTML = recommendationsHTML;
+            }
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success';
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.width = '450px';
+            alertDiv.style.zIndex = '1000';
+            alertDiv.innerHTML = `
+                <h4>🎯 Your Real Spending Analysis</h4>
+                ${insights.offerMatches.length > 0 ?
+                    `<p><strong>🚨 Amex Offers Available:</strong></p>
+                     ${insights.offerMatches.map(match => `<p style="margin: 5px 0; font-size: 0.9rem;">• ${match}</p>`).join('')}` :
+                    '<p><strong>No direct Amex offer matches</strong> in your current spending</p>'
+                }
+                <p><strong>CSR Benefits:</strong> ${insights.csrBenefits}</p>
+                <p><strong>Best Strategy:</strong> ${insights.strategy}</p>
+                <small>Click to dismiss</small>
+            `;
+            alertDiv.style.cursor = 'pointer';
+            alertDiv.onclick = () => alertDiv.remove();
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => alertDiv.remove(), 15000);
+        }
+
+        function calculateRealOptimizationWithOffers() {
+            const offerMatches = [];
+            let csrBenefits = '';
+            let strategy = '';
+
+            // Check real spending against actual Amex offers
+            const merchantSpending = {};
+            transactions.forEach(t => {
+                if (!merchantSpending[t.merchant.toLowerCase()]) {
+                    merchantSpending[t.merchant.toLowerCase()] = 0;
+                }
+                merchantSpending[t.merchant.toLowerCase()] += t.amount;
+            });
+
+            // Check against Delta Platinum (Silver) offers
+            const deltaOffers = {
+                'vistaprint': { cashback: 25, minSpend: 100, card: 'Delta Platinum' },
+                '1800flowers': { cashback: 15, minSpend: 50, card: 'Delta Platinum', times: 4 },
+                'canon': { percentage: 4, maxTotal: 250, card: 'Delta Platinum' },
+                'youtube tv': { cashback: 20, minSpend: 44.99, card: 'Delta Platinum', times: 2 },
+                'ray-ban': { cashback: 35, minSpend: 175, card: 'Delta Platinum', times: 2 },
+                'north italia': { cashback: 15, minSpend: 80, card: 'Delta Platinum', times: 2 },
+                'levis': { cashback: 35, minSpend: 150, card: 'Delta Platinum' },
+                'sixt': { cashback: 100, minSpend: 500, card: 'Delta Platinum' },
+                'olipop': { cashback: 15, minSpend: 60, card: 'Delta Platinum' }
+            };
+
+            // Check against Delta Reserve Business (Purple) offers - business only
+            const businessOffers = {
+                'cvs': { percentage: 5, maxTotal: 3, card: 'Delta Reserve Business (BUSINESS ONLY)' },
+                'turo': { percentage: 20, maxTotal: 30, card: 'Delta Reserve Business (BUSINESS ONLY)' },
+                'ups': { percentage: 15, maxTotal: 150, card: 'Delta Reserve Business (BUSINESS ONLY)' }
+            };
+
+            // Check actual spending against offers
+            Object.entries(merchantSpending).forEach(([merchant, amount]) => {
+                // Check Delta Platinum offers
+                Object.entries(deltaOffers).forEach(([offerMerchant, offer]) => {
+                    if (merchant.includes(offerMerchant) || offerMerchant.includes(merchant)) {
+                        if (offer.minSpend && amount >= offer.minSpend) {
+                            offerMatches.push(`${merchant} ($${amount.toFixed(0)}): Use ${offer.card} for $${offer.cashback} back`);
+                        } else if (offer.percentage) {
+                            const potential = Math.min(amount * (offer.percentage / 100), offer.maxTotal);
+                            offerMatches.push(`${merchant} ($${amount.toFixed(0)}): Use ${offer.card} for ${offer.percentage}% back ($${potential.toFixed(2)})`);
+                        }
+                    }
+                });
+
+                // Check Business offers (with warning)
+                Object.entries(businessOffers).forEach(([offerMerchant, offer]) => {
+                    if (merchant.includes(offerMerchant) || offerMerchant.includes(merchant)) {
+                        const potential = Math.min(amount * (offer.percentage / 100), offer.maxTotal);
+                        offerMatches.push(`${merchant} ($${amount.toFixed(0)}): ${offer.card} has ${offer.percentage}% offer ($${potential.toFixed(2)}) - business use only`);
+                    }
+                });
+            });
+
+            // Analyze CSR benefits for actual spending
+            const travelSpending = transactions.filter(t => t.detectedCategory === 'travel').reduce((sum, t) => sum + t.amount, 0);
+            const diningSpending = transactions.filter(t => t.detectedCategory === 'dining').reduce((sum, t) => sum + t.amount, 0);
+            const hotelSpending = transactions.filter(t => t.merchant.toLowerCase().includes('hilton') || t.merchant.toLowerCase().includes('marriott')).reduce((sum, t) => sum + t.amount, 0);
+
+            if (travelSpending > 0) {
+                csrBenefits = `$${travelSpending.toFixed(0)} travel (8x Chase Travel), $${diningSpending.toFixed(0)} dining (3x + $300 credit)`;
+            } else {
+                csrBenefits = `$${diningSpending.toFixed(0)} dining (3x + $300 credit)`;
+            }
+
+            // Determine best strategy
+            if (offerMatches.length > 0) {
+                strategy = 'Check Amex offers first, then use CSR for travel/dining';
+            } else if (travelSpending > 2000) {
+                strategy = 'CSR for all travel (8x Chase Travel) and dining (3x)';
+            } else {
+                strategy = 'Delta Platinum for groceries (2x), CSR for dining (3x)';
+            }
+
+            return {
+                offerMatches,
+                csrBenefits,
+                strategy,
+                travelSpending,
+                diningSpending
+            };
+        }
+
+        // Add sample data button for testing (temporary)
+        setTimeout(() => {
+            if (cards.length === 0) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-warning';
+                alertDiv.innerHTML = `
+                    <p>👋 Want to test the optimizer?
+                        <button class="btn" onclick="loadSampleData()" style="margin-left: 10px;">Load Sample Cards</button>
+                        <button class="btn btn-secondary" onclick="loadRealTransactions()" style="margin-left: 10px;">Load Real 2026 Spending</button>
+                    </p>
+                `;
+                document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.tabs'));
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
